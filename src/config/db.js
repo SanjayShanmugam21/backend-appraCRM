@@ -8,6 +8,10 @@ const DB_STATES = {
   3: "disconnecting",
 };
 
+// Cache the connection promise across warm serverless invocations (Vercel)
+let connectionPromise = null;
+let listenersRegistered = false;
+
 export const getDbStatus = () => ({
   status: DB_STATES[mongoose.connection.readyState] ?? "unknown",
   readyState: mongoose.connection.readyState,
@@ -15,30 +19,51 @@ export const getDbStatus = () => ({
 });
 
 export const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (connectionPromise) {
+    return connectionPromise;
+  }
+
   mongoose.set("strictQuery", true);
 
-  mongoose.connection.on("disconnected", () => {
-    console.warn("MongoDB disconnected.");
-  });
+  if (!listenersRegistered) {
+    listenersRegistered = true;
+    mongoose.connection.on("disconnected", () => {
+      console.warn("MongoDB disconnected.");
+      connectionPromise = null;
+    });
 
-  mongoose.connection.on("error", (err) => {
-    console.error("MongoDB runtime error:", err.message);
-  });
+    mongoose.connection.on("error", (err) => {
+      console.error("MongoDB runtime error:", err.message);
+      connectionPromise = null;
+    });
+  }
 
-  const conn = await mongoose.connect(env.MONGODB_URI, {
-    serverSelectionTimeoutMS: 10000,
-  });
+  connectionPromise = mongoose
+    .connect(env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+    })
+    .then((conn) => {
+      console.log(
+        `MongoDB connected: ${conn.connection.host}/${conn.connection.name}`
+      );
+      return conn.connection;
+    })
+    .catch((err) => {
+      connectionPromise = null;
+      throw err;
+    });
 
-  console.log(
-    `MongoDB connected: ${conn.connection.host}/${conn.connection.name}`
-  );
-
-  return conn;
+  return connectionPromise;
 };
 
 export const disconnectDB = async () => {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.connection.close();
+    connectionPromise = null;
     console.log("MongoDB connection closed.");
   }
 };

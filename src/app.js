@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
-import { getDbStatus } from "./config/db.js";
+import { connectDB, getDbStatus } from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import teamMemberRoutes from "./routes/teamMember.routes.js";
 import leadRoutes from "./routes/lead.routes.js";
@@ -37,6 +37,42 @@ app.use(
 // Parse JSON and URL-encoded request bodies with sensible size limits
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// Root endpoint (friendly status message when opening backend URL in browser)
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Appra CRM API is running",
+    data: {
+      health: "/api/health",
+    },
+  });
+});
+
+// Ensure MongoDB is connected on serverless platforms (e.g. Vercel)
+// where server.js is not executed directly.
+app.use(async (req, res, next) => {
+  if (req.path === "/api/health") {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error("Health check DB connection failed:", err.message);
+    }
+    return next();
+  }
+
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error("Database connection error:", err.message);
+    return res.status(503).json({
+      success: false,
+      message: "Database connection failed. Please try again shortly.",
+      errors: [],
+    });
+  }
+});
 
 // Health check endpoint (verifies server + MongoDB status)
 app.get("/api/health", (req, res) => {
