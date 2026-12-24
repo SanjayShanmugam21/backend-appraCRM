@@ -7,6 +7,16 @@ export const LEAD_STAGES = Object.freeze([
   "LOST",
 ]);
 
+export const MAIN_REQUIREMENTS = Object.freeze([
+  "Website Development",
+  "Mobile App Development",
+  "E-commerce Website",
+  "Digital Marketing",
+  "UI/UX Design",
+  "Software Development",
+  "Other",
+]);
+
 export const OPEN_LEAD_STAGES = Object.freeze([
   "NEW",
   "CONTACTED",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_STAGES } from "../constants/crm.js";
+import { LEAD_STAGES, MAIN_REQUIREMENTS } from "../constants/crm.js";
 import { objectIdSchema, optionalEmailSchema } from "./common.validator.js";
 
 const SORTABLE_LEAD_FIELDS = [
@@ -37,6 +37,9 @@ export const listLeadsSchema = z.object({
     stage: z.enum(LEAD_STAGES).optional(),
     owner: objectIdSchema("owner ID").optional(),
     source: z.string().trim().max(60).optional(),
+    mainRequirement: z.enum(MAIN_REQUIREMENTS, {
+      error: `Main requirement must be one of: ${MAIN_REQUIREMENTS.join(", ")}`,
+    }).optional(),
     sortBy: z.enum(SORTABLE_LEAD_FIELDS).default("createdAt"),
     sortOrder: z.enum(["asc", "desc"]).default("desc"),
     page: z.coerce.number().int().min(1).default(1),
@@ -73,6 +76,9 @@ export const createLeadSchema = z.object({
       .min(0, "Expected value cannot be negative")
       .optional(),
     owner: objectIdSchema("owner ID"),
+    mainRequirement: z.enum(MAIN_REQUIREMENTS, {
+      error: `Main requirement is required and must be one of: ${MAIN_REQUIREMENTS.join(", ")}`,
+    }),
     requirement: z
       .string()
       .trim()
@@ -123,6 +129,11 @@ export const updateLeadSchema = z.object({
         .min(0, "Expected value cannot be negative")
         .optional(),
       owner: objectIdSchema("owner ID").optional(),
+      mainRequirement: z
+        .enum(MAIN_REQUIREMENTS, {
+          error: `Main requirement must be one of: ${MAIN_REQUIREMENTS.join(", ")}`,
+        })
+        .optional(),
       requirement: z
         .string()
         .trim()

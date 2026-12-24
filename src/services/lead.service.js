@@ -47,6 +47,7 @@ export const createLead = async (payload, adminId) => {
         expectedValue: payload.expectedValue ?? 0,
         stage: "NEW",
         owner: owner._id,
+        mainRequirement: payload.mainRequirement,
         requirement: payload.requirement ?? "",
         nextFollowUp: payload.nextFollowUp ?? null,
         createdBy: adminId,
@@ -74,6 +75,7 @@ export const listLeads = async ({
   stage,
   owner,
   source,
+  mainRequirement,
   sortBy = "createdAt",
   sortOrder = "desc",
   page = 1,
@@ -83,6 +85,7 @@ export const listLeads = async ({
 
   if (stage) filter.stage = stage;
   if (owner) filter.owner = owner;
+  if (mainRequirement) filter.mainRequirement = mainRequirement;
   if (source) {
     filter.source = new RegExp(`^${escapeRegex(source)}$`, "i");
   }
@@ -148,6 +151,7 @@ export const updateLead = async (leadId, payload, adminId) => {
       "phone",
       "source",
       "expectedValue",
+      "mainRequirement",
       "requirement",
     ];
 

@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
-import { EMAIL_REGEX, LEAD_STAGES } from "../constants/crm.js";
+import {
+  EMAIL_REGEX,
+  LEAD_STAGES,
+  MAIN_REQUIREMENTS,
+} from "../constants/crm.js";
 
 const leadSchema = new mongoose.Schema(
   {
@@ -52,6 +56,22 @@ const leadSchema = new mongoose.Schema(
       ref: "TeamMember",
       required: [true, "Lead owner is required"],
     },
+    mainRequirement: {
+      type: String,
+      trim: true,
+      enum: {
+        values: MAIN_REQUIREMENTS,
+        message: "Invalid main requirement: {VALUE}",
+      },
+      // Required for every new lead while keeping existing legacy leads
+      // without this field safe to read, update stage, or add notes/follow-ups.
+      required: [
+        function () {
+          return this.isNew;
+        },
+        "Main requirement is required",
+      ],
+    },
     requirement: {
       type: String,
       trim: true,
@@ -82,6 +102,7 @@ const leadSchema = new mongoose.Schema(
 leadSchema.index({ isArchived: 1, stage: 1, createdAt: -1 });
 leadSchema.index({ isArchived: 1, owner: 1 });
 leadSchema.index({ isArchived: 1, source: 1 });
+leadSchema.index({ isArchived: 1, mainRequirement: 1 });
 leadSchema.index({ isArchived: 1, nextFollowUp: 1 });
 leadSchema.index({ contactName: 1 });
 leadSchema.index({ company: 1 });
