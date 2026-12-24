@@ -52,9 +52,17 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+const ALWAYS_ALLOWED_ORIGINS = [
+  "https://frontend-appracrm.onrender.com/",
+];
+
+const parsedClientOrigins = parsed.data.CLIENT_URL.split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, "").toLowerCase())
+  .filter(Boolean);
+
 export const env = {
   ...parsed.data,
-  CLIENT_ORIGINS: parsed.data.CLIENT_URL.split(",")
-    .map((origin) => origin.trim().replace(/\/+$/, "").toLowerCase())
-    .filter(Boolean),
+  CLIENT_ORIGINS: Array.from(
+    new Set([...parsedClientOrigins, ...ALWAYS_ALLOWED_ORIGINS])
+  ),
 };
