@@ -21,9 +21,16 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow tools without an Origin header (Postman, curl, mobile apps)
-      if (!origin || env.CLIENT_ORIGINS.includes(origin)) {
+      if (!origin) {
         return callback(null, true);
       }
+      const normalizedOrigin = origin.trim().replace(/\/+$/, "").toLowerCase();
+      if (env.CLIENT_ORIGINS.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      console.warn(
+        `CORS blocked origin: ${origin} | Allowed: ${env.CLIENT_ORIGINS.join(", ")}`
+      );
       const err = new Error("Not allowed by CORS");
       err.statusCode = 403;
       return callback(err);

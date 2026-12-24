@@ -55,6 +55,6 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   CLIENT_ORIGINS: parsed.data.CLIENT_URL.split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, "").toLowerCase())
     .filter(Boolean),
 };
