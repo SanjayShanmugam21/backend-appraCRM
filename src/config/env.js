@@ -53,16 +53,20 @@ if (!parsed.success) {
 }
 
 const ALWAYS_ALLOWED_ORIGINS = [
-  "https://frontend-appracrm.onrender.com/",
+  "https://frontend-appra-crm-5y3d.vercel.app",
+  "https://frontend-appracrm.onrender.com",
 ];
 
+const normalizeOrigin = (origin) =>
+  origin.trim().replace(/\/+$/, "").toLowerCase();
+
 const parsedClientOrigins = parsed.data.CLIENT_URL.split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, "").toLowerCase())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
 export const env = {
   ...parsed.data,
   CLIENT_ORIGINS: Array.from(
-    new Set([...parsedClientOrigins, ...ALWAYS_ALLOWED_ORIGINS])
+    new Set([...parsedClientOrigins, ...ALWAYS_ALLOWED_ORIGINS.map(normalizeOrigin)])
   ),
 };
